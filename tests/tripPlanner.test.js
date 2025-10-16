@@ -39,7 +39,7 @@ function buildMockClient() {
 
   const directions = jest.fn(({ params }) => {
     const waypointArray = params.waypoints || [];
-    const includesOptimize = waypointArray[0] === "optimize:true";
+    const includesOptimize = params.optimize === true;
 
     return Promise.resolve({
       data: {
@@ -77,7 +77,8 @@ describe("planTrip", () => {
     ]);
 
     const url = new URL(tripPlan.googleMapsUrl);
-    expect(url.searchParams.get("waypoints")).toBe("optimize:true|3,3|2,2");
+    expect(url.searchParams.get("waypoints")).toBe("3,3|2,2");
+    expect(url.searchParams.get("optimize")).toBe("true");
     expect(tripPlan.totalDistance).toBe("4.5 km");
     expect(tripPlan.totalDuration).toBe("0h 45m");
     expect(mockClient.directions).toHaveBeenCalledTimes(1);

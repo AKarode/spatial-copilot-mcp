@@ -167,15 +167,12 @@ export function createTripPlanner(client: GoogleMapsClient): TripPlanner {
     try {
       const waypointStrings = waypoints.map(wp => `${wp.location.lat},${wp.location.lng}`);
 
-      if (optimize && waypointStrings.length > 0) {
-        waypointStrings.unshift("optimize:true");
-      }
-
       const response = await client.directions({
         params: {
           origin: `${origin.lat},${origin.lng}`,
           destination: `${destination.lat},${destination.lng}`,
           waypoints: waypointStrings,
+          optimize,
           key: process.env.GOOGLE_MAPS_API_KEY!,
         },
       });
@@ -206,10 +203,11 @@ export function createTripPlanner(client: GoogleMapsClient): TripPlanner {
 
     if (waypoints.length > 0) {
       const waypointStrings = waypoints.map(wp => `${wp.location.lat},${wp.location.lng}`);
-      if (optimize && waypointStrings.length > 0) {
-        waypointStrings.unshift("optimize:true");
-      }
       queryParams.set("waypoints", waypointStrings.join("|"));
+    }
+
+    if (optimize && waypoints.length > 0) {
+      queryParams.set("optimize", "true");
     }
 
     return `${baseUrl}?${queryParams.toString()}`;
